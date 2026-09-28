@@ -8,6 +8,133 @@ One section per version, newest first. A section's text becomes the
 matching GitHub release description as is — write it **before** pushing
 the tag.
 
+## v3.23.0
+
+**Nouveautés**
+
+- **Onglet Flash refait, en partant du device** : on choisit la carte (le
+  device connecté, ou **Chercher les cartes** : ports USB et cartes
+  nRF52 en attente en Bluetooth), puis le fichier, puis un récapitulatif
+  (méthode, durée estimée, ce qui est conservé) et **Mettre à jour**. Le
+  programme envoie lui-même `start ota` (par USB ou relayé en LoRa), attend
+  la carte, reconnecte, puis vérifie la version et l'identité.
+- **Flash nRF52 par Bluetooth** (T114, RAK4631, XIAO… avec le bootloader
+  OTAFIX) : sans bouton pour un companion, le bootloader est retrouvé par
+  son adresse. En ligne de commande : `dfu-scan`, `start-ota`, et
+  `--ble <nom ou adresse> flash <paquet.zip>`. Validé sur un Heltec T114
+  (companion Bluetooth et route LoRa).
+- **ACL** : **Choisir un contact…** (contacts du companion et répertoire
+  Privé) à côté de la clé publique, au lieu de la coller (64 caractères).
+- **Horloge d'un répéteur** : à la connexion (USB direct), le Journal indique
+  l'heure du device (`device clock: device 15:27 UTC, ahead of this computer
+  by ~2 min (computer 15:29:07 UTC)`), et l'onglet Device l'affiche sous la
+  barre d'actions (aussi dans l'infobulle de **Mettre à l'heure**), mise à
+  jour après chaque « Mettre à l'heure ». Un refus « l'horloge ne peut pas
+  reculer » dit maintenant de combien le device est en avance. (Le firmware
+  ne donne l'heure qu'à la minute près pour un répéteur.)
+- Onglet Device : bouton **📡 Envoyer un Advert** (entre **Mettre à l'heure** et
+  **Redémarrer**) — le répéteur, room-server ou capteur s'annonce sur le
+  réseau MeshCore (advert inondé, commande `advert`), en direct ou via LoRa ;
+  grisé pour un companion. En ligne de commande : `advert` (et
+  `advert --zerohop` pour les voisins directs seulement).
+- La **version en cours** s'affiche en bas du menu **⚙ Réglages**.
+- **Journal** : la première ligne indique la version du programme et la
+  plate-forme (`meshcore-cfg v3.23.0 (linux x86_64, desktop)`), et un bouton
+  **Enregistrer sous…** enregistre tout le Journal dans un fichier texte
+  (version et heure d'enregistrement en tête), pour analyser un problème ou
+  le joindre à un rapport de bug. Chaque ligne est **horodatée en UTC**
+  (`HH:MM:SS` à l'écran, date complète dans le fichier), pour recouper avec
+  les journaux d'un device ou d'un serveur. Les **traces `--debug`** (CLI et
+  case Debug de l'interface) sont horodatées de la même façon, en UTC avec
+  les millisecondes (`2026-09-28T07:31:05.123Z …`), et le fichier
+  `meshcore-cfg-debug-….log` indique son heure de début.
+- **Version web** (https://jmpuch.github.io/meshcore-cfg/) : même
+  interface dans le navigateur (Web Serial / Web Bluetooth), avec flash
+  nRF52 (USB, Bluetooth) et ESP32 ; installable, mise à jour automatique.
+  Elle compte les visites de façon anonyme (pays et page, rien d'autre) ;
+  l'application de bureau n'envoie aucune statistique.
+- Onglet Template : l'identité s'édite en lignes (libellé | champ), les
+  boutons carte sont à côté de la position, **Modèles fournis** est un
+  bouton de la barre d'outils.
+
+**Corrections**
+
+- **Charger un fichier de régions seules** (par exemple `regions-example.json`)
+  dans l'interface ne donne plus « missing field `vars` » : un fichier a
+  besoin d'une section `vars` ou `regions` (le CLI l'acceptait déjà).
+- Le mot « Erreur » et le compteur de l'onglet Contacts restaient en
+  français dans une interface en anglais.
+- Flash Bluetooth d'un companion : la mise à jour est envoyée sur la
+  liaison déjà ouverte puis la liaison est coupée explicitement ; un
+  companion déjà connu de BlueZ n'est plus pris pour un bootloader.
+- **Sous Windows, le flash Bluetooth est désactivé** (le cache Bluetooth
+  de Windows fait échouer la mise à jour d'un companion appairé) : le
+  programme le dit et propose le câble USB. Il reste disponible sous
+  Linux et dans la version web.
+
+**What's new**
+
+- **Flash tab rebuilt, device first**: pick the board (the connected
+  device, or **Look for boards**: USB ports and nRF52 boards waiting over
+  Bluetooth), then the file, then a summary (method, estimated time, what
+  is kept) and **Update**. The program sends `start ota` itself (over USB
+  or relayed over LoRa), waits for the board, reconnects, then checks the
+  version and identity.
+- **nRF52 flashing over Bluetooth** (T114, RAK4631, XIAO… with the OTAFIX
+  bootloader): no button needed for a companion, the bootloader is found by
+  its address. On the command line: `dfu-scan`, `start-ota`, and
+  `--ble <name or address> flash <package.zip>`. Validated on a Heltec
+  T114 (Bluetooth companion and LoRa route).
+- **ACL**: **Pick a contact…** (companion contacts and the Private
+  directory) next to the public key, instead of pasting it (64
+  characters).
+- **A repeater's clock**: on connection (direct USB), the Log states the
+  device's time (`device clock: device 15:27 UTC, ahead of this computer
+  by ~2 min (computer 15:29:07 UTC)`), and the Device tab shows it under
+  the action bar (also in the **Set clock** tooltip), refreshed after each
+  « Set clock ». A « clock cannot go backwards » refusal now says by how
+  much the device is ahead. (The firmware only gives a repeater's time to
+  the minute.)
+- Device tab: **📡 Send an advert** button (between **Set clock** and
+  **Restart**) — the repeater, room-server or sensor announces itself on
+  the MeshCore network (flooded advert, `advert` command), direct or over
+  LoRa; greyed out for a companion. On the command line: `advert` (and
+  `advert --zerohop` for direct neighbours only).
+- The **running version** is shown at the bottom of the **⚙ Settings**
+  menu.
+- **Log**: the first line gives the program version and the platform
+  (`meshcore-cfg v3.23.0 (linux x86_64, desktop)`), and a **Save as…**
+  button writes the whole Log to a text file (version and save time on
+  top), to analyse a problem or attach it to a bug report. Every line is
+  **timestamped in UTC** (`HH:MM:SS` on screen, full date in the file), to
+  match against a device's or a server's logs. The **`--debug` traces**
+  (CLI and the interface's Debug box) are timestamped the same way, in UTC
+  with milliseconds (`2026-09-28T07:31:05.123Z …`), and the
+  `meshcore-cfg-debug-….log` file states its start time.
+- **Web version** (https://jmpuch.github.io/meshcore-cfg/): the same
+  interface in the browser (Web Serial / Web Bluetooth), with nRF52 (USB,
+  Bluetooth) and ESP32 flashing; installable, updates itself. It counts
+  visits anonymously (country and page, nothing else); the desktop
+  application sends no statistics.
+- Template tab: the identity is edited in rows (label | field), the map
+  buttons sit next to the position, **Bundled templates** is a toolbar
+  button.
+
+**Fixes**
+
+- **Loading a regions-only file** (e.g. `regions-example.json`) in the
+  interface no longer gives « missing field `vars` »: a file needs a `vars`
+  or a `regions` section (the CLI already accepted it).
+- The word « Erreur » and the Contacts tab counter stayed in French in an
+  English interface.
+- Bluetooth flashing of a companion: the update order is sent on the
+  already-open link, which is then closed explicitly; a companion already
+  known to BlueZ is no longer mistaken for a bootloader.
+- **On Windows, Bluetooth flashing is disabled** (Windows' Bluetooth
+  cache makes the update of a paired companion fail): the program says so
+  and points to the USB cable. It stays available on Linux and in the web
+  version.
+
 ## v3.22.0
 
 **Nouveautés**

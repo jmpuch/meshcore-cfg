@@ -163,7 +163,7 @@ is read automatically (no need to click "📄 Read" first) — each row of
 the table appears as it's read, rather than waiting for the whole
 read to finish. The action bar at the top of the tab is grouped:
 **📄 Read** and **🔄 Compare against template** | **⬆ Write the diffs** |
-**🕒 Set clock** and **🔌 Restart**, and on the right a **💾 Backup**
+**🕒 Set clock**, **📡 Send an advert** (repeater) and **🔌 Restart**, and on the right a **💾 Backup**
 menu (**Save the device…**, **Restore / clone from a backup…**). Progress (device detection,
 field being read, contacts "x/total") shows in the connection bar at the
 top. While nothing is connected, the tab shows a card with the steps.
@@ -228,6 +228,15 @@ is translated: the technical lines of the Log (same style as the CLI's
 output), device replies, low-level error messages and region-pack names
 stay as they are.
 
+### Log
+
+The **Log** panel at the bottom of the window keeps track of what the
+program does. Its first line gives the version and the platform
+(`meshcore-cfg v3.23.0 (linux x86_64, desktop)`). The **Save as…** button
+writes the whole Log to a text file (version and save time on top): attach
+it to a problem report. Every line is timestamped in **UTC**, to match against
+a device's or a server's logs.
+
 ### Theme
 
 **Auto** (follows the system's light/dark mode), **Light** or **Dark** —
@@ -271,7 +280,10 @@ hand in that case.
   The toolbar groups the tab's actions: **📄 Read**, **🔄 Compare
   against template**, **⬆ Write the diffs**, **🕒 Set clock** (sets the
   device's clock to the PC's, direct or over LoRa — the firmware never
-  sets a clock back) and **🔌 Restart** (useful after changing radio
+  sets a clock back), **📡 Send an advert** (for a repeater, room-server or
+  sensor: the device announces itself on the MeshCore network — a flooded
+  advert, like the `advert` command — direct or over LoRa; greyed out for a
+  companion) and **🔌 Restart** (useful after changing radio
   parameters, which only take effect after a restart). The **💾 Backup**
   menu offers:
   - **Save the device…**: saves every attribute read to a JSON file
@@ -452,14 +464,17 @@ hand in that case.
   ...` line the same way — handy in particular for preparing a command
   to send over a LoRa relay, where the confirmation read (`acl list`) is
   never possible (see above).
-- **Flash** — writes a firmware to the connected board. The file picks
-  the protocol: already-merged `.bin` for ESP32 boards (Heltec
-  V2/V3/V4…), the DFU `.zip` MeshCore publishes for nRF52 boards
-  (RAK4631, Heltec T114…), switched to bootloader mode on their own. If
-  the switch fails, the **Board already in bootloader mode** checkbox
-  lets you flash after pressing reset twice. An OTAFIX bootloader `.zip`
-  is accepted too, behind a confirmation checkbox (see "Bootloader
-  update" below).
+- **Flash** — updates the firmware in three steps: ① the board (**the
+  connected device** by default, or **another board** found with **Find
+  boards** — USB ports and Bluetooth; nRF52 boards waiting for a firmware
+  are recognised and flagged), ② the file (the DFU `.zip` MeshCore
+  publishes for nRF52: RAK4631, Heltec T114, XIAO, T1000-E…; an already
+  merged `.bin` for ESP32: Heltec V2/V3/V4…), ③ a summary (method,
+  duration, what is kept), then **Update**. Switching the board to its
+  update mode is done by the program, never by you: see "Flashing over
+  Bluetooth" below. Afterwards the device is reconnected and the result
+  checked (version, identity). An OTAFIX bootloader `.zip` is accepted
+  too, behind a confirmation checkbox (see "Bootloader update" below).
 - **Batch deploy** (set apart from the other tabs by a divider line in
   the sidebar) — provisions a series of devices swapped one after
   another on the same port, each getting the active template (Template
@@ -807,7 +822,8 @@ share or publish it (Git repo, forum, etc.).
 
 The `--debug` flag (mostly useful with `--transport companion`/`--comp`,
 whose protocol has no request/response correlation ID — see `--help`)
-traces every frame sent/received to stderr. Combined with redirecting
+traces every frame sent/received to stderr, each line timestamped in UTC
+with milliseconds (`2026-09-28T07:31:05.123Z …`). Combined with redirecting
 to a file, that gives a full, shareable trace when something's wrong:
 
 ```bash
@@ -898,14 +914,51 @@ unticked by default):
 **SenseCAP T1000-E**: the automatic switch doesn't work on this model (it
 reboots into its firmware). Manual entry: **keep the button pressed**
 while quickly unplugging/replugging the cable twice — a new port shows up
-(USB id `2886:0057`), to pick with "Board already in bootloader mode" /
-`--bootloader`.
+(USB id `2886:0057`), recognised on its own under "Another board" →
+"Find boards". As a Bluetooth companion, the simplest is to flash it from
+its Bluetooth connection (see "Flashing over Bluetooth").
 
 ```bash
 meshcore-cfg --port COM13 flash --update-bootloader xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.zip
 # then, board in bootloader mode (possibly another port):
 meshcore-cfg --port COM14 flash --bootloader Xiao_nrf52_repeater-v1.17.1-d929643.zip
 ```
+
+**Flashing over Bluetooth (nRF52, OTAFIX bootloader)** — Linux only for
+now: **turned off on Windows** (the Windows Bluetooth stack mixes up the
+paired companion and its bootloader) — on Windows, flash over the USB
+cable. No cable, from a
+computer with Bluetooth within range of the board (about ten metres). In
+the Flash tab, with **the connected device**, the program picks the way
+in by itself:
+- **remote target over LoRa** (companion connected + LoRa target): it
+  sends `start ota` to the target itself (admin login), gets its
+  Bluetooth address back and flashes it from this computer; an ESP32
+  board opens its Wi-Fi update page instead (access point
+  `MeshCore-OTA`);
+- **nRF52 companion connected over Bluetooth**: it switches the companion
+  to its update mode directly on its own link (it must be paired with
+  the computer, as for connecting to it) — no more button or cable
+  juggling, T1000-E included;
+- **nRF52 repeater plugged in over USB**: flashed over the cable; the
+  **Advanced → Go through Bluetooth** option sends `start ota` over the
+  cable, then flashes wirelessly.
+
+A board already waiting (screen "BLE-OTA", e.g. right after an OTAFIX
+update) shows up under **Another board → Find boards**. About 3 minutes
+for 430 KB. From the command line:
+
+```bash
+meshcore-cfg --port COM9 start-ota        # prints the Bluetooth address
+meshcore-cfg dfu-scan                     # lists the boards ready
+meshcore-cfg --ble C6:1D:0D:9A:DB:9A flash Heltec_t114_repeater-v1.17.1-d929643.zip
+```
+
+`start-ota` works remotely too (`--transport companion --target …
+--password …`). `--ble` (before `flash`) takes a name or an address; a
+MeshCore application is switched to its bootloader by itself, found again
+by its address. Application packages only: a bootloader is updated over
+the USB cable. The board's identity key and settings are kept.
 
 ## Template `templates/template-fr.json`
 

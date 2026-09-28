@@ -1,0 +1,10 @@
+{
+  "regions": {
+    "eu": { "parent": null, "flood_allowed": true },
+    "europe": { "parent": "eu", "flood_allowed": true },
+    "fr": { "parent": "europe", "flood_allowed": true },
+    "malzieu": { "parent": "fr", "flood_allowed": false }
+  },
+  "home": "malzieu",
+  "default": null
+}

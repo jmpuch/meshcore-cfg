@@ -168,8 +168,8 @@ automatiquement (pas besoin de cliquer sur « 📄 Lire » en premier) —
 chaque ligne du tableau apparaît au fur et à mesure de sa lecture,
 plutôt que d'attendre la fin de la lecture complète. La barre d'actions
 en haut de l'onglet est groupée : **📄 Lire** et **🔄 Comparer au
-template** | **⬆ Écrire les écarts** | **🕒 Mettre à l'heure** et
-**🔌 Redémarrer**, et à droite un menu **💾 Sauvegarde** (**Sauvegarder
+template** | **⬆ Écrire les écarts** | **🕒 Mettre à l'heure**,
+**📡 Envoyer un Advert** (répéteur) et **🔌 Redémarrer**, et à droite un menu **💾 Sauvegarde** (**Sauvegarder
 le device…**, **Restaurer / cloner depuis une sauvegarde…**). La progression (détection du device, champ en
 cours de lecture, contacts « x/total ») s'affiche dans la barre de
 connexion, en haut. Tant que rien n'est connecté, l'onglet affiche une
@@ -239,6 +239,17 @@ Journal (même style que la sortie du CLI), les réponses des devices, les
 messages d'erreur bas niveau et les noms des packs de régions restent tels
 quels.
 
+### Journal
+
+Le panneau **Journal**, en bas de la fenêtre, garde la trace de ce que fait
+le programme. Sa première ligne donne la version et la plate-forme
+(`meshcore-cfg v3.23.0 (linux x86_64, desktop)`). Le bouton **Enregistrer
+sous…** enregistre tout le Journal dans un fichier texte (version et heure
+d'enregistrement en tête) : à joindre à un rapport de problème. Chaque ligne
+est horodatée en **UTC** (heure du méridien de Greenwich : 2 h de moins que
+l'heure d'été française), pour recouper avec les journaux d'un device ou d'un
+serveur.
+
 ### Thème
 
 **Auto** (suit le mode clair/sombre du système), **Clair** ou **Sombre** —
@@ -285,7 +296,10 @@ alors l'archive à la main.
   d'outils regroupe les actions de l'onglet : **📄 Lire**,
   **🔄 Comparer au template**, **⬆ Écrire les écarts**,
   **🕒 Mettre à l'heure** (règle l'horloge du device sur celle du PC, en
-  direct comme via LoRa — le firmware ne recule jamais une horloge) et
+  direct comme via LoRa — le firmware ne recule jamais une horloge),
+  **📡 Envoyer un Advert** (pour un répéteur, room-server ou capteur : le
+  device s'annonce sur le réseau MeshCore, advert inondé comme la commande
+  `advert`, en direct comme via LoRa ; grisé pour un companion) et
   **🔌 Redémarrer** (utile après un changement de paramètres radio, qui
   ne sont pris en compte qu'au redémarrage). Le menu **💾 Sauvegarde**
   propose :
@@ -479,14 +493,18 @@ alors l'archive à la main.
   prête à relire — pratique en particulier pour préparer une commande
   à envoyer via un relais LoRa, où la lecture de confirmation (`acl
   list`) n'est jamais possible (voir plus haut).
-- **Flash** — écrit un firmware sur la carte branchée. Le fichier choisit
-  le protocole : `.bin` déjà mergé pour les cartes ESP32 (Heltec
-  V2/V3/V4…), `.zip` DFU publié par MeshCore pour les cartes nRF52
-  (RAK4631, Heltec T114…), basculées toutes seules en mode bootloader.
-  Si la bascule échoue, la case **Carte déjà en mode bootloader** permet
-  de flasher après un double appui sur reset. Un `.zip` de bootloader
-  OTAFIX est aussi accepté, derrière une case de confirmation (voir
-  « Mise à jour du bootloader » plus bas).
+- **Flash** — met à jour le firmware en trois étapes : ① la carte
+  (**le device connecté** par défaut, ou **une autre carte** trouvée par
+  **Chercher les cartes** — ports USB et Bluetooth, les cartes nRF52 en
+  attente de firmware sont reconnues et signalées), ② le fichier
+  (`.zip` DFU publié par MeshCore pour les nRF52 : RAK4631, Heltec T114,
+  XIAO, T1000-E… ; `.bin` déjà mergé pour les ESP32 : Heltec V2/V3/V4…),
+  ③ un récapitulatif (méthode, durée, ce qui est conservé) puis
+  **Mettre à jour**. Le passage en mode mise à jour est fait par le
+  programme, jamais par toi : voir « Flash par Bluetooth » plus bas.
+  Ensuite, le device est reconnecté et le résultat vérifié (version,
+  identité). Un `.zip` de bootloader OTAFIX est aussi accepté, derrière
+  une case de confirmation (voir « Mise à jour du bootloader » plus bas).
 - **Déploiement en lot** (séparé des autres onglets par une ligne dans
   la barre latérale) — provisionne une série de devices échangés
   physiquement l'un après l'autre sur le même port, chacun recevant le
@@ -831,6 +849,9 @@ meshcore-cfg --port /dev/ttyUSB0 --transport companion \
 meshcore-cfg --port /dev/ttyUSB0 info
 meshcore-cfg --port /dev/ttyUSB0 sync-time
 
+# Annonce du répéteur sur le réseau MeshCore (advert inondé ; --zerohop : voisins directs seulement)
+meshcore-cfg --port /dev/ttyUSB0 advert
+
 # Réglages par commande, utilisables comme champs de template
 meshcore-cfg --port /dev/ttyUSB0 get powersaving       # aussi : gps, gps.advert, sensor.<clé>
 meshcore-cfg --port /dev/ttyUSB0 --comp set ble.pin 123456   # PIN Bluetooth du companion (0 = automatique)
@@ -847,9 +868,10 @@ ne jamais la partager ni la publier (dépôt Git, forum, etc.).
 
 Le flag `--debug` (utile surtout avec `--transport companion`/`--comp`,
 dont le protocole n'a pas d'identifiant de corrélation requête/réponse —
-voir `--help`) trace chaque trame envoyée/reçue sur stderr. Combiné à une
-redirection vers un fichier, ça donne une trace complète et partageable en
-cas de souci :
+voir `--help`) trace chaque trame envoyée/reçue sur stderr, chaque ligne
+horodatée en UTC avec les millisecondes (`2026-09-28T07:31:05.123Z …`).
+Combiné à une redirection vers un fichier, ça donne une trace complète et
+partageable en cas de souci :
 
 ```bash
 meshcore-cfg --port /dev/ttyUSB0 --transport companion \
@@ -941,14 +963,52 @@ défaut) :
 **SenseCAP T1000-E** : la bascule automatique ne fonctionne pas sur ce
 modèle (il redémarre sur son firmware). Entrée manuelle : **garder le
 bouton enfoncé** pendant qu'on débranche/rebranche rapidement le câble
-deux fois — un nouveau port apparaît (identifiant USB `2886:0057`), à
-choisir avec « Carte déjà en mode bootloader » / `--bootloader`.
+deux fois — un nouveau port apparaît (identifiant USB `2886:0057`),
+reconnu tout seul dans « Une autre carte » → « Chercher les cartes ».
+En companion Bluetooth, le plus simple est de le flasher depuis sa
+connexion Bluetooth (voir « Flash par Bluetooth »).
 
 ```bash
 meshcore-cfg --port COM13 flash --update-bootloader xiao_nrf52840_ble_bootloader-0.9.2-OTAFIX2.2.zip
 # puis, carte en bootloader (port éventuellement différent) :
 meshcore-cfg --port COM14 flash --bootloader Xiao_nrf52_repeater-v1.17.1-d929643.zip
 ```
+
+**Flash par Bluetooth (nRF52, bootloader OTAFIX)** — Linux uniquement pour
+l'instant : **désactivé sous Windows** (la pile Bluetooth de Windows se
+mélange entre le companion appairé et son bootloader) — sous Windows,
+flashe par le câble USB. Sans câble, depuis un
+ordinateur équipé du Bluetooth, à portée de la carte (une dizaine de
+mètres). Dans l'onglet Flash, avec **le device connecté**, le programme
+choisit tout seul :
+- **cible distante via LoRa** (companion connecté + cible LoRa) : il
+  envoie lui-même `start ota` à la cible (connexion admin), récupère son
+  adresse Bluetooth et la flashe depuis ce PC ; une carte ESP32 ouvre à
+  la place sa page de mise à jour Wi-Fi (point d'accès `MeshCore-OTA`) ;
+- **companion nRF52 connecté en Bluetooth** : il bascule directement le
+  companion en mode mise à jour sur sa propre liaison (il doit être
+  appairé avec le PC, comme pour s'y connecter) — plus de manipulation
+  de bouton ni de câble, y compris pour le T1000-E ;
+- **répéteur nRF52 branché en USB** : flash par le câble ; l'option
+  **Avancé → Passer par Bluetooth** envoie `start ota` par le câble puis
+  flashe sans fil.
+
+Une carte déjà en attente (écran « BLE-OTA », par exemple juste après une
+mise à jour OTAFIX) apparaît dans **Une autre carte → Chercher les
+cartes**. Environ 3 minutes pour 430 Ko. En ligne de commande :
+
+```bash
+meshcore-cfg --port COM9 start-ota        # affiche l'adresse Bluetooth
+meshcore-cfg dfu-scan                     # liste les cartes prêtes
+meshcore-cfg --ble C6:1D:0D:9A:DB:9A flash Heltec_t114_repeater-v1.17.1-d929643.zip
+```
+
+`start-ota` marche aussi à distance (`--transport companion --target …
+--password …`). `--ble` (avant `flash`) prend un nom ou une adresse ; une
+application MeshCore est basculée toute seule dans son bootloader,
+retrouvé par son adresse. Paquets d'application uniquement : un
+bootloader se met à jour par câble USB. La clé d'identité et les
+réglages de la carte sont conservés.
 
 ## Template `templates/template-fr.json`
 

@@ -1,0 +1,19 @@
+{
+  "device_type": "repeater",
+  "vars": {
+    "name": "MonRepeteur",
+    "tx": 20,
+    "af": 1,
+    "radio": { "freq": "868.0", "bw": "250", "sf": "7", "cr": "5" },
+    "advert.interval": 0,
+    "flood.advert.interval": 12,
+    "flood.max": 64,
+    "owner.info": "",
+    "int.thresh": 0,
+    "agc.reset.interval": 0,
+    "multi.acks": "0",
+    "rxdelay": 0,
+    "txdelay": 0.5,
+    "direct.txdelay": 0.2
+  }
+}

@@ -899,10 +899,18 @@ meshcore-cfg --port /dev/ttyUSB0 --comp clone companion-backup --dry-run
 Champs connus : `name`, `lat`, `lon`, `radio` ({freq,bw,sf,cr}, mêmes
 unités d'affichage que côté répéteur — MHz/kHz), `tx`, `multi.acks`,
 `path.hash.mode` (nombre d'octets de hash de chemin par saut = valeur+1,
-donc `1` pour 2 octets), `custom.<clé>`. Jamais de `--target`/`--password`
-avec `--comp` (toujours local, jamais de relais). `region`/`acl`/
-`neighbors`/`raw` ne s'appliquent pas à un companion (protocole binaire,
-pas de CLI texte) — refusés avec un message explicite.
+donc `1` pour 2 octets), `ble.pin` (code d'appairage Bluetooth, `0` =
+automatique), `ble.name` (nom affiché en Bluetooth, indépendant du nom
+mesh — valeur vide = retour au nom par défaut), `adc.multiplier`
+(calibration de la lecture de tension batterie, `0` = valeur par défaut
+de la carte, 0 à 10), `buzzer` (activer/désactiver le buzzer du device,
+cartes qui en ont un), `tz.offset` (décalage horaire, entier ou
+quart-d'heure selon le firmware), `wifi.enabled`/`wifi.ssid`/`wifi.pwd`/
+`wifi.status` (réglages WiFi, `wifi.status` en lecture seule),
+`custom.<clé>`. Jamais de `--target`/`--password` avec `--comp` (toujours
+local, jamais de relais). `region`/`acl`/`neighbors`/`raw` ne
+s'appliquent pas à un companion (protocole binaire, pas de CLI texte) —
+refusés avec un message explicite.
 
 ### Flasher un firmware (ESP32 et nRF52)
 

@@ -851,10 +851,17 @@ meshcore-cfg --port /dev/ttyUSB0 --comp clone companion-backup --dry-run
 Known fields: `name`, `lat`, `lon`, `radio` ({freq,bw,sf,cr}, same
 display units as on a repeater — MHz/kHz), `tx`, `multi.acks`,
 `path.hash.mode` (path hash bytes per hop = value+1, so `1` for 2 bytes),
-`custom.<key>`. Never `--target`/`--password` with `--comp` (always
-local, never relayed). `region`/`acl`/`neighbors`/`raw` don't apply to
-a companion (binary protocol, no text CLI) — refused with an explicit
-message.
+`ble.pin` (Bluetooth pairing PIN, `0` = automatic), `ble.name` (the name
+shown over Bluetooth, independent from the mesh name — an empty value
+resets it to the default), `adc.multiplier` (battery-voltage ADC
+calibration, `0` = board default, 0 to 10), `buzzer` (enable/disable the
+device's buzzer, on boards that have one), `tz.offset` (UTC offset,
+whole-hour or quarter-hour depending on the firmware), `wifi.enabled`/
+`wifi.ssid`/`wifi.pwd`/`wifi.status` (WiFi settings, `wifi.status` is
+read-only), `custom.<key>`. Never `--target`/`--password` with `--comp`
+(always local, never relayed). `region`/`acl`/`neighbors`/`raw` don't
+apply to a companion (binary protocol, no text CLI) — refused with an
+explicit message.
 
 ### Flashing firmware (ESP32 and nRF52)
 

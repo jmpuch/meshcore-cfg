@@ -864,6 +864,43 @@ complet des options.
 d'identité de votre device (`prv.key`) en clair — à conserver en lieu sûr,
 ne jamais la partager ni la publier (dépôt Git, forum, etc.).
 
+#### Référence complète des commandes CLI
+
+| Commande | Portée | Description |
+|---|---|---|
+| `get <champ>` | tous | Lire une variable |
+| `set <champ> <valeur>` | tous | Écrire une variable (JSON si possible, sinon brut) |
+| `reboot` | tous | Redémarrer le device (jamais de réponse attendue) |
+| `sync-time` | tous | Régler l'horloge du device sur celle de cet ordinateur |
+| `advert [--zerohop]` | répéteur/room/capteur | Annonce sur le mesh (`--zerohop` : voisins directs seulement) |
+| `start-ota` | répéteur/room/capteur | Passer en mode mise à jour OTA |
+| `info` | tous | Infos device : firmware, carte, batterie, stats (lecture seule) |
+| `dump [nom]` | tous | Lire toute la config connue (stdout, ou `<nom>-dump.json`) |
+| `clone <nom> [--dry-run] [--prune]` | tous | Reproduire un `dump` (`--prune` : régions seulement) |
+| `raw <commande>` | répéteur/room/capteur | Envoyer une commande CLI texte brute |
+| `batch [fichier]` | répéteur/room/capteur | Exécuter un bloc de commandes brutes, une par ligne (fichier ou stdin) |
+| `region list` | répéteur/room/capteur | Afficher l'arbre de régions complet |
+| `region get <nom>` | répéteur/room/capteur | Détail d'une région (parent, flood) |
+| `region put <nom> [parent]` | répéteur/room/capteur | Créer/déplacer une région |
+| `region home` | répéteur/room/capteur | Afficher la région « home » |
+| `region set-home <nom>` | répéteur/room/capteur | Définir la région « home » |
+| `region default` | répéteur/room/capteur | Afficher la région par défaut |
+| `region set-default <nom>` | répéteur/room/capteur | Définir la région par défaut |
+| `region allow-flood <nom>` | répéteur/room/capteur | Autoriser le flood sur une région |
+| `region deny-flood <nom>` | répéteur/room/capteur | Interdire le flood sur une région |
+| `region remove <nom>` | répéteur/room/capteur | Supprimer une région (doit être sans enfants) |
+| `region save` | répéteur/room/capteur | Persister l'arbre de régions en flash |
+| `region dump` | répéteur/room/capteur | Exporter l'arbre de régions en JSON (template région) |
+| `acl list` | répéteur/room/capteur | Lister les entrées ACL (série directe uniquement) |
+| `acl set-perm <clé-pub> <rôle>` | répéteur/room/capteur | Accorder/changer/révoquer (`guest`/`read-only`/`read-write`/`admin`) |
+| `neighbors` | répéteur/room/capteur | Voisins radio directement entendus en LoRa |
+| `contacts [nom]` | companion | Annuaire du companion local (clés publiques complètes) |
+| `remote-cli-permission <clé-pub> [--revoke]` | companion | Accorder/révoquer le « Remote CLI » (v1.18.0) à un contact |
+| `remote-cli <cible> <commande>` | companion | Exécuter une commande CLI sur un contact companion distant autorisé |
+| `dfu-scan` | — | Lister les cartes nRF52 en attente d'une mise à jour Bluetooth DFU |
+| `flash <fichier> [--erase] [--bootloader] [--update-bootloader]` | — | Flasher un firmware ESP32 (`.bin`) ou nRF52 (`.zip`) |
+| `apply-template <fichier(s)> [--dry-run] [--prune]` | tous | Appliquer un ou plusieurs templates JSON (vars et/ou régions) |
+
 #### En cas de problème (`--debug`)
 
 Le flag `--debug` (utile surtout avec `--transport companion`/`--comp`,

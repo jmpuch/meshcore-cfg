@@ -818,6 +818,43 @@ meshcore-cfg --port /dev/ttyUSB0 --comp set ble.pin 123456   # companion Bluetoo
 identity key (`prv.key`) in the clear — keep it somewhere safe, never
 share or publish it (Git repo, forum, etc.).
 
+#### Full CLI command reference
+
+| Command | Scope | Description |
+|---|---|---|
+| `get <field>` | all | Read a single variable |
+| `set <field> <value>` | all | Write a variable (JSON if possible, raw otherwise) |
+| `reboot` | all | Reboot the device (never waits for a reply) |
+| `sync-time` | all | Set the device's clock to this computer's time |
+| `advert [--zerohop]` | rep/room/sensor | Announce on the mesh (`--zerohop`: direct neighbours only) |
+| `start-ota` | rep/room/sensor | Enter OTA update mode |
+| `info` | all | Device info: firmware, board, battery, stats (read-only) |
+| `dump [basename]` | all | Read all known config (stdout, or `<basename>-dump.json`) |
+| `clone <basename> [--dry-run] [--prune]` | all | Replay a `dump` (`--prune`: regions only) |
+| `raw <command>` | rep/room/sensor | Send an arbitrary raw CLI-text command |
+| `batch [file]` | rep/room/sensor | Run a block of raw commands, one per line (file or stdin) |
+| `region list` | rep/room/sensor | Print the full region tree |
+| `region get <name>` | rep/room/sensor | Show one region's details (parent, flood) |
+| `region put <name> [parent]` | rep/room/sensor | Create/move a region |
+| `region home` | rep/room/sensor | Show the current home region |
+| `region set-home <name>` | rep/room/sensor | Set the home region |
+| `region default` | rep/room/sensor | Show the current default region |
+| `region set-default <name>` | rep/room/sensor | Set the default region |
+| `region allow-flood <name>` | rep/room/sensor | Allow flood propagation for a region |
+| `region deny-flood <name>` | rep/room/sensor | Deny flood propagation for a region |
+| `region remove <name>` | rep/room/sensor | Remove a region (must have no children) |
+| `region save` | rep/room/sensor | Persist the region tree to flash |
+| `region dump` | rep/room/sensor | Export the region tree as JSON (region template) |
+| `acl list` | rep/room/sensor | List ACL entries (direct serial only) |
+| `acl set-perm <pubkey> <role>` | rep/room/sensor | Grant/change/revoke (`guest`/`read-only`/`read-write`/`admin`) |
+| `neighbors` | rep/room/sensor | Peers directly heard over LoRa |
+| `contacts [basename]` | comp | The local companion's own contact directory (full public keys) |
+| `remote-cli-permission <pubkey> [--revoke]` | comp | Grant/revoke v1.18.0 "Remote CLI" for a contact |
+| `remote-cli <target> <command>` | comp | Run a CLI command on an authorized remote companion contact |
+| `dfu-scan` | — | List nearby nRF52 boards waiting for a Bluetooth DFU |
+| `flash <file> [--erase] [--bootloader] [--update-bootloader]` | — | Write an ESP32 (`.bin`) or nRF52 (`.zip`) firmware |
+| `apply-template <file(s)> [--dry-run] [--prune]` | all | Apply one or more JSON templates (vars and/or regions) |
+
 #### Troubleshooting (`--debug`)
 
 The `--debug` flag (mostly useful with `--transport companion`/`--comp`,
